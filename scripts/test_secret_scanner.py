@@ -55,6 +55,39 @@ class SecretScannerTests(unittest.TestCase):
             self.assertIn("quantikmind-api-key", output.getvalue())
             self.assertNotIn(raw, output.getvalue())
 
+            # A force-push event can refer to a removed comparison commit.
+            # The fallback must still detect a secret deleted from HEAD.
+            output = io.StringIO()
+            try:
+                scanner.ROOT = root
+                scanner.sys.argv = ["check-secrets.py", "--since", "f" * 40]
+                with contextlib.redirect_stdout(output):
+                    result = scanner.main()
+            finally:
+                scanner.ROOT, scanner.sys.argv = original_root, original_argv
+            self.assertEqual(result, 1)
+            self.assertIn("auditing all reachable history", output.getvalue())
+            self.assertIn("quantikmind-api-key", output.getvalue())
+            self.assertNotIn(raw, output.getvalue())
+
+            # A clean repository also passes with the same unavailable base.
+            (root / "README").write_text("Fixture updated\n")
+            original_branch = git("branch", "--show-current").decode().strip()
+            git("checkout", "--orphan", "clean-history")
+            git("add", ".")
+            git("commit", "-qm", "clean root")
+            git("branch", "-D", original_branch)
+            output = io.StringIO()
+            try:
+                scanner.ROOT = root
+                scanner.sys.argv = ["check-secrets.py", "--since", "f" * 40]
+                with contextlib.redirect_stdout(output):
+                    result = scanner.main()
+            finally:
+                scanner.ROOT, scanner.sys.argv = original_root, original_argv
+            self.assertEqual(result, 0)
+            self.assertIn("0 finding(s)", output.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()
