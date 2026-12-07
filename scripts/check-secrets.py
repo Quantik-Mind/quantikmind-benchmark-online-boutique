@@ -61,7 +61,16 @@ def main() -> int:
     elif args.since and set(args.since) != {"0"}:
         if not re.fullmatch(r"[0-9a-fA-F]{40,64}", args.since):
             parser.error("--since must be a full Git commit SHA")
-        commits = git("rev-list", f"{args.since}..HEAD").decode().splitlines()
+        base_exists = subprocess.run(
+            ["git", "-C", str(ROOT), "cat-file", "-e", f"{args.since}^{{commit}}"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        ).returncode == 0
+        if base_exists:
+            commits = git("rev-list", f"{args.since}..HEAD").decode().splitlines()
+        else:
+            print("Comparison base unavailable; auditing all reachable history.")
+            commits = git("rev-list", "--all").decode().splitlines()
     seen = set()
     for commit in commits:
         for record in git("ls-tree", "-r", "-z", commit).split(b"\0"):
