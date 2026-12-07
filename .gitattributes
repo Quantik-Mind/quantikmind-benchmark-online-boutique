@@ -1,0 +1,3 @@
+# Local configuration may contain credentials. Suppress textual removal diffs;
+# the security scanner still inspects Git blob contents independently.
+qmind.yaml -diff
