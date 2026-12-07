@@ -48,7 +48,7 @@ jobs:
       - name: Recalculate offline without credentials
         shell: pwsh
         run: |
-          Remove-Item -LiteralPath .env
+          Remove-Item -LiteralPath .env -Force
           if (Test-Path qmind.yaml) { throw 'Unexpected local configuration' }
           ./benchmark-pipeline/generate-final-comparison.ps1 -UseExistingQMindSelections
           if ($LASTEXITCODE -ne 0) { throw 'Offline recalculation failed' }
