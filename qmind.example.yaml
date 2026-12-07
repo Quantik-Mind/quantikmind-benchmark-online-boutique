@@ -1,3 +1,6 @@
+# Non-functional documentation template. Run benchmark-pipeline/setup-qmind.ps1
+# with your own .env; the CLI does not interpolate these YAML placeholders.
+# Never put an issued key in a tracked file. Local qmind.yaml is ignored.
 api_url: ${QMIND_API_URL}
 api_key: ${QMIND_API_KEY}
 project_id: ${QMIND_PROJECT_ID}

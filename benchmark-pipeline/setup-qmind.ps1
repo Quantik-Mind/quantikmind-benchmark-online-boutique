@@ -114,7 +114,6 @@ $initArgs = @(
     "--results-dir", "qmind-test-harness/playwright/test-results",
     "--non-interactive",
     "--api-url", $envValues["QMIND_API_URL"],
-    "--api-key", $envValues["QMIND_API_KEY"],
     "--project-id", $envValues["QMIND_PROJECT_ID"]
 )
 
@@ -125,7 +124,6 @@ Invoke-Qmind -Arguments $initArgs -DisplayArguments @(
     "--results-dir", "qmind-test-harness/playwright/test-results",
     "--non-interactive",
     "--api-url", $envValues["QMIND_API_URL"],
-    "--api-key", "<redacted>",
     "--project-id", $envValues["QMIND_PROJECT_ID"]
 )
-Write-Host "QMind setup complete. If your CLI does not support non-interactive init, keep $ConfigOutput and run qmind init manually with the same .env values."
+Write-Host "QMind setup complete. QMIND_API_KEY was supplied through the process environment. The supported CLI keeps credentials in its local credentials store."

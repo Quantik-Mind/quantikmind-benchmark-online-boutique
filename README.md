@@ -736,13 +736,17 @@ Copy the environment template:
 Copy-Item .env.example .env
 ```
 
-Copy the Quantik Mind configuration template if your CLI expects `qmind.yaml` in the repository root:
+For live regeneration, fill in `.env` with a key and project that you provisioned
+for your own Quantik Mind environment, then initialize the supported CLI:
 
 ```powershell
-Copy-Item qmind.example.yaml qmind.yaml
+.\benchmark-pipeline\setup-qmind.ps1
 ```
 
-The template uses environment placeholders such as:
+`qmind.example.yaml` is a non-functional documentation template. Its placeholders
+are not interpolated by the CLI. Setup loads `.env` into the process environment
+and runs `qmind init` with an explicit API URL and project. The supported CLI
+stores the key in its local credentials store, outside the tracked configuration.
 
 ```text
 ${QMIND_API_URL}
@@ -750,11 +754,32 @@ ${QMIND_API_KEY}
 ${QMIND_PROJECT_ID}
 ```
 
-If the installed Quantik Mind CLI does not interpolate environment variables in YAML configuration, replace the placeholders manually before running:
+Do not paste issued keys into tracked YAML files. `qmind.yaml`, `.env`,
+`.qmind/` and `qmind-home/` are local and ignored. `-SkipInit` only copies the
+non-functional template; a live run still requires initialization.
+
+Artifact-level recalculation remains available to everyone without credentials,
+a backend, Docker, or access to private Quantik Mind infrastructure:
 
 ```powershell
-qmind init
+.\benchmark-pipeline\generate-final-comparison.ps1 -UseExistingQMindSelections
 ```
+
+For an independently operated local backend, generate a fresh project-bound key
+through that backend's supported service-account administration workflow and
+place it in your local `.env`. Never reuse a published key. This repository does
+not include a backend image or a database seed that provisions authentication.
+Live regeneration requires the CLI/backend prerequisites documented above;
+removing local configuration does not add a credential requirement to offline
+verification.
+
+Before committing, run `python scripts/check-secrets.py`. CI scans the tracked
+tree and all commit trees introduced by a PR or push, with values redacted.
+For an audit of existing history, run `python scripts/check-secrets.py --history`.
+Historical findings remain reportable until separately approved history cleanup;
+they are never globally allowlisted. Repository administrators should require
+the `secrets` CI job and enable supported secret scanning and push protection,
+including a custom Quantik Mind key pattern where available.
 
 ---
 

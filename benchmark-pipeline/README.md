@@ -38,7 +38,12 @@ Run these scripts from the repository root after copying `.env.example` to `.env
 .\benchmark-pipeline\generate-final-comparison.ps1
 ```
 
-`setup-qmind.ps1` writes `qmind.yaml` from `qmind.example.yaml` with environment placeholders preserved, so secrets stay in `.env` and are not committed. The setup command prints the API key as `<redacted>`.
+`setup-qmind.ps1` loads your local `.env` and passes the key to `qmind init`
+through the process environment. The supported CLI stores credentials outside
+the repository configuration. `qmind.yaml`, `.env`, `.qmind/` and `qmind-home/`
+are ignored. `-SkipInit` copies a non-functional template only; the CLI does not
+interpolate YAML placeholders. Offline recalculation with
+`-UseExistingQMindSelections` needs no initialization or credentials.
 
 `sync-library.ps1` syncs `qmind-test-library/online-boutique-playwright-51.json` and validates that it contains the expected 52 tests before invoking the CLI.
 
