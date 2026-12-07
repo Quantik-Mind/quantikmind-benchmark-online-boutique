@@ -89,6 +89,12 @@ if ($GenerateOnly) {
 $envValues = Read-DotEnv -Path $EnvFile
 Assert-QmindConfig -Values $envValues
 
+if ($DryRun) {
+    Write-Host "Would import generated XML history from $historySyntheticDir and $historyTargetedDir, then $historyJson."
+    Write-Host "Dry run complete; no history files were generated or imported."
+    return
+}
+
 if (-not (Get-Command qmind -ErrorAction SilentlyContinue)) {
     throw "qmind CLI was not found on PATH. Install or activate the Quantik Mind CLI, then rerun this script or import the generated history manually."
 }
