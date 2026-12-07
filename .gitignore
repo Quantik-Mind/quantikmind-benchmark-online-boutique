@@ -29,6 +29,8 @@ Thumbs.db
 .env.*
 !.env.example
 qmind-home/
+qmind.yaml
+.qmind/
 
 # Local Git metadata backups
 .git_BACKUP*/
